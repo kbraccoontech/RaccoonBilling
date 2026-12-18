@@ -3,21 +3,17 @@
 [![JitPack](https://jitpack.io/v/kbraccoontech/easy-play-billing.svg)](https://jitpack.io/#kbraccoontech/easy-play-billing)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-Add Google Play subscriptions and in-app purchases to your Android app in a few lines of Kotlin.
+Google Play subscriptions and in-app purchases for Android, with a small Kotlin API.
 
-- You only give it your **product IDs**. Plans, offers, prices and free trials are read from Google Play for you.
-- You never touch the Play Billing library. There is nothing to connect, acknowledge or retry by hand.
-- Premium status is one `StateFlow<Boolean>` you can observe anywhere.
+- **Product IDs only.** Base plans, offers, prices and free trials are read from Google Play.
+- **One flag for premium.** `EasyBilling.isPremium` is a `StateFlow<Boolean>`, available offline.
 
-> **Pre-release (0.1.0).** Tested with JVM tests against a fake Google Play. Before you ship, test a real purchase, free trial, cancel, restore and refund with your own Play Console products.
+Version 0.1.0. Verify purchase, trial, cancel, restore and refund with your own Play Console products before release.
 
----
-
-## 1. Install
-
-`settings.gradle.kts`
+## Installation
 
 ```kotlin
+// settings.gradle.kts
 dependencyResolutionManagement {
     repositories {
         google()
@@ -25,11 +21,8 @@ dependencyResolutionManagement {
         maven("https://jitpack.io")
     }
 }
-```
 
-`app/build.gradle.kts`
-
-```kotlin
+// app/build.gradle.kts
 dependencies {
     implementation("com.github.kbraccoontech:easy-play-billing:v0.1.0")
 }
@@ -37,9 +30,9 @@ dependencies {
 
 Requires min SDK 24 and compile SDK 35 or higher.
 
-## 2. Start it once
+## Setup
 
-Put your product IDs from Play Console in your `Application` class. That is all the setup.
+Initialize once in your `Application` class and register it in the manifest (`android:name`).
 
 ```kotlin
 class MyApp : Application() {
@@ -58,84 +51,40 @@ class MyApp : Application() {
 }
 ```
 
-Remember to register `MyApp` as `android:name` in your `AndroidManifest.xml`.
+## Usage
 
-## 3. Check if the user is premium
+### Premium status
 
 ```kotlin
-// Compose
-val isPremium by EasyBilling.isPremium.collectAsStateWithLifecycle()
+val isPremium by EasyBilling.isPremium.collectAsStateWithLifecycle()   // Compose
+EasyBilling.isPremium.collect { isPremium -> /* ... */ }               // any coroutine
+```
 
-// Fragment or Activity
-lifecycleScope.launch {
-    repeatOnLifecycle(Lifecycle.State.STARTED) {
-        EasyBilling.isPremium.collect { isPremium -> /* hide ads, unlock features */ }
+### Paywall and purchase
+
+Prices, periods and trial length come from Google Play. Do not hardcode them.
+
+```kotlin
+val state by EasyBilling.products.collectAsStateWithLifecycle()
+
+(state as? ProductsState.Ready)?.products?.forEach { product ->
+    val offer = product.preferredOffer() ?: return@forEach   // free trial first, then base plan
+    Button(onClick = { scope.launch { handle(EasyBilling.purchase(offer.toRequest())) } }) {
+        Text(offer.recurringPhase.priceFormatted)            // offer.hasFreeTrial, offer.freeTrialDays
     }
 }
 ```
 
-It works offline too: the last known value is loaded at start-up.
+`products` is `Loading`, `Ready` or `Error`. For `Error`, offer a retry with `EasyBilling.refreshProducts()`.
 
-## 4. Show the paywall and buy
-
-A complete Compose screen. Every price, period and trial length comes from Google Play, so nothing is hardcoded.
+### Purchase result
 
 ```kotlin
-@Composable
-fun PaywallScreen() {
-    val scope = rememberCoroutineScope()
-    val products by EasyBilling.products.collectAsStateWithLifecycle()
-
-    when (val state = products) {
-        ProductsState.Loading -> CircularProgressIndicator()
-
-        is ProductsState.Error ->
-            Button(onClick = { scope.launch { EasyBilling.refreshProducts() } }) { Text("Try again") }
-
-        is ProductsState.Ready -> state.products.forEach { product ->
-            val offer = product.preferredOffer() ?: return@forEach   // picks the free trial first, then the base plan
-            val price = offer.recurringPhase
-
-            Button(onClick = {
-                scope.launch {
-                    val result = EasyBilling.purchase(offer.toRequest())
-                    // see "What purchase() returns" below
-                }
-            }) {
-                Text(
-                    if (offer.hasFreeTrial) "Start ${offer.freeTrialDays}-day free trial, then ${price.priceFormatted}"
-                    else "Subscribe for ${price.priceFormatted}",
-                )
-            }
-        }
-    }
-
-    TextButton(onClick = { scope.launch { EasyBilling.restore() } }) { Text("Restore purchases") }
-}
-```
-
-For a one-time product use `product.oneTimeOffers.first().priceFormatted` for the price and `EasyBilling.purchase(PurchaseRequest.OneTime(product.productId))` to buy it.
-
-After a purchase finishes, `isPremium` becomes `true` by itself. Update your screen from `isPremium` and not only from the result of `purchase`, because the screen may be gone when the payment completes.
-
-## 5. Let users manage their subscription
-
-```kotlin
-startActivity(EasyBilling.manageSubscriptionIntent())
-```
-
----
-
-## What `purchase()` returns
-
-```kotlin
-val result = EasyBilling.purchase(offer.toRequest())
-
-when {
-    EasyBilling.isSilent(result) -> Unit                    // user cancelled: show nothing
-    result is PurchaseResult.Pending -> { /* ask the user to finish the payment */ }
+fun handle(result: PurchaseResult) = when {
+    EasyBilling.isSilent(result) -> Unit                       // user cancelled
+    result is PurchaseResult.Pending -> { /* payment not finished yet */ }
     result.unlocksPremium -> { /* success: close the paywall */ }
-    else -> { /* show your own error message */ }
+    else -> { /* show your own error */ }
 }
 ```
 
@@ -143,75 +92,67 @@ when {
 |---|---|
 | `Success` | Paid. `isPremium` is already `true`. |
 | `AlreadyOwned` | The user already owns it. Premium is restored. |
-| `Pending` | Payment is not finished yet (for example cash). Nothing is unlocked until it is paid. |
+| `Pending` | Payment is not complete. Nothing unlocks until it is paid. |
 | `UserCancelled` | The user closed the Play sheet. |
-| `Failed(error)` | Something went wrong. `error` says what. |
+| `Failed(error)` | `error` explains why. |
 
-## Common questions
+After a purchase, update the UI from `isPremium`, not only from the result: the screen may be gone when the payment completes.
 
-**Do I need base plan IDs?** No. Only the product ID. If one product has several base plans, pass `planId` in `PurchaseRequest.Subscription`, otherwise you get a clear error and nothing is charged.
+### Restore and manage
 
-**Can I buy a specific offer?**
 ```kotlin
-EasyBilling.purchase(PurchaseRequest.Subscription("premium_weekly", planId = "weekly-plan", offerId = "intro"))
+EasyBilling.restore()                                    // "Restore purchases" button
+startActivity(EasyBilling.manageSubscriptionIntent())   // Google Play subscription settings
 ```
 
-**How do I upgrade or downgrade?**
-```kotlin
-EasyBilling.purchase(
-    PurchaseRequest.Subscription("premium_yearly", replace = ReplaceSubscription("premium_weekly")),
-)
-```
+## Advanced
 
-**How do I sell consumables (coins, credits)?** Add a handler. It is called once per purchase, and the purchase is consumed after you return `true`.
 ```kotlin
+// A specific offer. planId is only needed when a product has several base plans.
+PurchaseRequest.Subscription("premium_weekly", planId = "weekly-plan", offerId = "intro")
+
+// One-time product
+PurchaseRequest.OneTime("premium_lifetime")
+
+// Upgrade or downgrade
+PurchaseRequest.Subscription("premium_yearly", replace = ReplaceSubscription("premium_weekly"))
+
+// Consumables: called once per purchase; return true after saving
 BillingConfig(
     products = listOf(BillingProduct("coins_100", ProductKind.CONSUMABLE)),
     consumableHandler = { grant -> saveCoins(grant.quantity); true },
 )
-```
 
-**Can I verify purchases on my server?**
-```kotlin
+// Server verification: return Unavailable if your server cannot be reached
 BillingConfig(
     products = ...,
-    verifier = { purchase -> if (api.isValid(purchase)) VerifyResult.Valid else VerifyResult.Invalid },
+    verifier = { p -> if (api.isValid(p)) VerifyResult.Valid else VerifyResult.Invalid },
 )
 ```
-Return `VerifyResult.Unavailable` if your server cannot be reached. The purchase is retried later and existing premium is kept.
 
-**Do I have to be on the main thread?** No. All functions are safe to call from any coroutine, and none of them throw.
-
-## Options
+## Configuration
 
 `BillingConfig(products, ...)`
 
-| Option | Default | What it does |
+| Option | Default | Description |
 |---|---|---|
-| `verifier` | none | Checks a purchase on your server before granting it |
-| `consumableHandler` | none | Required when a product is `CONSUMABLE` |
+| `verifier` | none | Check a purchase on your server before granting it |
+| `consumableHandler` | none | Required for `CONSUMABLE` products |
 | `retry` | 1 s, 2 s, 4 s | Delays between retries after a temporary error |
 | `callbackTimeoutMillis` | 30 000 | Longest wait for `verifier` and `consumableHandler` |
 | `maxCacheAgeMillis` | none | Remove cached premium if the last sync is older than this |
-| `refreshOnForeground` | `true` | Check purchases again when the app returns to the foreground |
-| `onBeforePurchaseSheet` | none | Runs just before the Play sheet opens, for example to skip an App Open ad |
-| `logToLogcat` | `true` | Logs with tag `TAG_BILLING`. Purchase tokens, order IDs and account IDs are never logged |
-| `logger` | none | Send logs to your own logger |
+| `refreshOnForeground` | `true` | Re-check purchases when the app returns to the foreground |
+| `onBeforePurchaseSheet` | none | Runs before the Play sheet opens, for example to skip an App Open ad |
+| `logToLogcat` | `true` | Logs with tag `TAG_BILLING`. Tokens, order IDs and account IDs are never logged |
+| `logger` | none | Custom log sink |
 
-For the EU: set `isOfferPersonalized = true` on a purchase request when the price you showed was personalized by automated decision-making.
+EU: set `isOfferPersonalized = true` on a purchase request when the price shown was personalized by automated decision-making.
 
-## Sample app
-
-The `app` module is a working paywall. Replace the product IDs in `DemoApp.kt` with yours and run:
+## Sample and tests
 
 ```
-./gradlew :app:assembleDebug
-```
-
-## Run the tests
-
-```
-./gradlew :billing:testDebugUnitTest
+./gradlew :app:assembleDebug            # sample paywall: replace the product IDs in DemoApp.kt
+./gradlew :billing:testDebugUnitTest    # unit tests
 ```
 
 ## License
