@@ -8,7 +8,7 @@ Google Play subscriptions and in-app purchases for Android, with a small Kotlin 
 - **Product IDs only.** Base plans, offers, prices and free trials are read from Google Play.
 - **One flag for premium.** `EasyBilling.isPremium` is a `StateFlow<Boolean>`, available offline.
 
-Version 0.1.0. Verify purchase, trial, cancel, restore and refund with your own Play Console products before release.
+Version 0.1.1. Verify purchase, trial, cancel, restore and refund with your own Play Console products before release.
 
 ## Installation
 
@@ -24,11 +24,11 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.kbraccoontech:easy-play-billing:v0.1.0")
+    implementation("com.github.kbraccoontech:easy-play-billing:v0.1.1")
 }
 ```
 
-Requires min SDK 24 and compile SDK 35 or higher.
+Requires min SDK 23 and compile SDK 35 or higher. Works with Jetpack Compose and with XML views.
 
 ## Setup
 
@@ -77,6 +77,27 @@ val state by EasyBilling.products.collectAsStateWithLifecycle()
 
 `products` is `Loading`, `Ready` or `Error`. For `Error`, offer a retry with `EasyBilling.refreshProducts()`.
 
+### XML (Fragment or Activity)
+
+```kotlin
+viewLifecycleOwner.lifecycleScope.launch {
+    viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+        launch {
+            EasyBilling.isPremium.collect { isPremium -> binding.adsContainer.isVisible = !isPremium }
+        }
+        launch {
+            EasyBilling.products.collect { state ->
+                val offer = (state as? ProductsState.Ready)?.products?.firstOrNull()?.preferredOffer() ?: return@collect
+                binding.buyButton.text = offer.recurringPhase.priceFormatted
+                binding.buyButton.setOnClickListener {
+                    viewLifecycleOwner.lifecycleScope.launch { handle(EasyBilling.purchase(offer.toRequest())) }
+                }
+            }
+        }
+    }
+}
+```
+
 ### Purchase result
 
 ```kotlin
@@ -97,6 +118,18 @@ fun handle(result: PurchaseResult) = when {
 | `Failed(error)` | `error` explains why. |
 
 After a purchase, update the UI from `isPremium`, not only from the result: the screen may be gone when the payment completes.
+
+### Subscription state
+
+```kotlin
+EasyBilling.entitlement.value.subscriptions.forEach { sub ->
+    sub.productId
+    sub.isAutoRenewing      // false = cancelled, still active until it expires
+    sub.purchaseTimeMillis
+}
+```
+
+The list is filled from Google Play's last answer. Purchase tokens and order IDs are not exposed.
 
 ### Restore and manage
 

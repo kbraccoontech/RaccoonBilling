@@ -144,6 +144,8 @@ internal fun purchase(
     acknowledged: Boolean = false,
     suspended: Boolean = false,
     quantity: Int = 1,
-) = RawPurchase(ids.toList(), token, "order-$token", state, acknowledged, suspended, quantity, true, 1L)
+    autoRenewing: Boolean = true,
+    time: Long = 1L,
+) = RawPurchase(ids.toList(), token, "order-$token", state, acknowledged, suspended, quantity, autoRenewing, time)
 
 internal fun owned(vararg p: RawPurchase) = GatewayResult(Code.OK, p.toList())

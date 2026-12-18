@@ -8,6 +8,7 @@ import io.github.kbraccoontech.easybilling.gateway.Code
 import io.github.kbraccoontech.easybilling.gateway.GatewayResult
 import io.github.kbraccoontech.easybilling.gateway.PurchaseUpdate
 import io.github.kbraccoontech.easybilling.gateway.RawPurchaseState
+import io.github.kbraccoontech.easybilling.model.ActiveSubscription
 import io.github.kbraccoontech.easybilling.model.BillingError
 import io.github.kbraccoontech.easybilling.model.BillingEvent
 import io.github.kbraccoontech.easybilling.model.ConnectionState
@@ -594,5 +595,29 @@ class BillingEngineTest {
         val engine = BillingEngine(config, gw, FakeStore(), FakeActivities(), engineScope(), clock = { 0L })
         engine.start(); advanceUntilIdle()
         assertEquals(1, gw.productQueries)
+    }
+
+    // ───────────── subscription state ─────────────
+
+    @Test fun `entitlement shows auto-renew state and purchase time but never a token`() = runTest {
+        val gw = FakeGateway().apply { defaultPurchases = owned(purchase("sub_weekly", acknowledged = true, autoRenewing = false, time = 42L)) }
+        val r = rig(listOf(sub), gw)
+        r.engine.start(); advanceUntilIdle()
+        val subs = r.engine.entitlement.value.subscriptions
+        assertEquals(listOf(ActiveSubscription("sub_weekly", false, 42L)), subs)
+        assertFalse(subs.toString().contains("token"))
+        assertTrue(r.engine.isPremium.value)
+    }
+
+    @Test fun `resubscribing shows renewing again, a refresh with no purchase empties the list`() = runTest {
+        val gw = FakeGateway().apply { defaultPurchases = owned(purchase("sub_weekly", acknowledged = true, autoRenewing = false)) }
+        val r = rig(listOf(sub), gw)
+        r.engine.start(); advanceUntilIdle()
+        gw.defaultPurchases = owned(purchase("sub_weekly", acknowledged = true, autoRenewing = true))
+        r.engine.refreshPurchases()
+        assertTrue(r.engine.entitlement.value.subscriptions.single().isAutoRenewing)
+        gw.defaultPurchases = owned()
+        r.engine.refreshPurchases()
+        assertTrue(r.engine.entitlement.value.subscriptions.isEmpty())
     }
 }

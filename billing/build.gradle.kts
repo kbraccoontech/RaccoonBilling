@@ -8,7 +8,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 23
     }
 
     compileOptions {
@@ -35,7 +35,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "io.github.kbraccoontech" // JitPack replaces it with com.github.<user>.<repo>
                 artifactId = "easy-play-billing"
-                version = "0.1.0"
+                version = "0.1.1"
             }
         }
     }

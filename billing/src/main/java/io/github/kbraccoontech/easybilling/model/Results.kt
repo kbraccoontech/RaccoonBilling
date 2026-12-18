@@ -104,6 +104,15 @@ sealed interface RestoreResult {
  * What the user owns. [isLoaded] `false` = the offline cache is not read yet (a few milliseconds after start):
  * do not show a paywall while it is `false`.
  */
+/** One active subscription. No purchase token or order id is exposed. */
+data class ActiveSubscription(
+    val productId: String,
+    /** `false` = the user cancelled: it stays active until it expires, then ends. */
+    val isAutoRenewing: Boolean,
+    /** When the purchase was made (epoch millis). */
+    val purchaseTimeMillis: Long,
+)
+
 data class Entitlement(
     val isLoaded: Boolean,
     val isPremium: Boolean,
@@ -111,6 +120,11 @@ data class Entitlement(
     val activeProductIds: Set<String>,
     /** Last time Play answered a full purchase query, or `null` if never (fresh install, offline). */
     val lastSyncedAtMillis: Long?,
+    /**
+     * Active subscriptions with their renewal state, filled from Play's last answer (empty until the first sync after
+     * a cold start). Use it to tell a cancelled-but-still-active subscription from a renewing one.
+     */
+    val subscriptions: List<ActiveSubscription> = emptyList(),
 ) {
     companion object {
         val Loading = Entitlement(isLoaded = false, isPremium = false, activeProductIds = emptySet(), lastSyncedAtMillis = null)

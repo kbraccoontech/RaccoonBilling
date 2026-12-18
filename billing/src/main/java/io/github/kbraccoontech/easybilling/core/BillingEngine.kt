@@ -13,6 +13,7 @@ import io.github.kbraccoontech.easybilling.gateway.PurchaseUpdate
 import io.github.kbraccoontech.easybilling.gateway.RawProduct
 import io.github.kbraccoontech.easybilling.gateway.RawPurchase
 import io.github.kbraccoontech.easybilling.gateway.RawPurchaseState
+import io.github.kbraccoontech.easybilling.model.ActiveSubscription
 import io.github.kbraccoontech.easybilling.model.BillingError
 import io.github.kbraccoontech.easybilling.model.BillingEvent
 import io.github.kbraccoontech.easybilling.model.ConnectionState
@@ -69,6 +70,7 @@ internal class BillingEngine(
 ) {
     private val byId = config.products.associateBy { it.id }
     private val premiumIds = config.products.filter { it.grantsPremium }.map { it.id }.toSet()
+    private val subscriptionIds = config.products.filter { it.kind == ProductKind.SUBSCRIPTION }.map { it.id }.toSet()
 
     private val _entitlement = MutableStateFlow(Entitlement.Loading)
     val entitlement: StateFlow<Entitlement> = _entitlement.asStateFlow()
@@ -225,6 +227,12 @@ internal class BillingEngine(
     /** Restore: ask Play what the user owns and bring the entitlement in line (grant, acknowledge, revoke). */
     suspend fun refreshPurchases(): RestoreResult = refreshMutex.withLock { doRefresh() }
 
+    /** Active subscriptions from the granted purchases of one Play answer. */
+    private fun subscriptionsOf(purchases: List<RawPurchase>, outcomes: List<Outcome>): List<ActiveSubscription> =
+        purchases.zip(outcomes).filter { (_, o) -> o is Outcome.Granted }.flatMap { (p, _) ->
+            p.productIds.filter { it in subscriptionIds }.map { ActiveSubscription(it, p.isAutoRenewing, p.purchaseTimeMillis) }
+        }
+
     private suspend fun doRefresh(): RestoreResult {
         val result = retrying {
             val c = ensureConnected()
@@ -243,7 +251,10 @@ internal class BillingEngine(
             outcomes.forEach { o -> if (o is Outcome.Granted) active += o.premiumProductIds }
             // A purchase we could not verify right now neither grants nor revokes: what the cache said stays.
             outcomes.filterIsInstance<Outcome.Unverified>().forEach { o -> active += o.productIds.filter { it in previous && it in premiumIds } }
-            setEntitlement(Entitlement(true, active.isNotEmpty(), active, clock()))
+            val kept = outcomes.filterIsInstance<Outcome.Unverified>().flatMap { it.productIds }.toSet()
+            val subscriptions = subscriptionsOf(purchases, outcomes) +
+                _entitlement.value.subscriptions.filter { it.productId in kept }
+            setEntitlement(Entitlement(true, active.isNotEmpty(), active, clock(), subscriptions.distinctBy { it.productId }))
             _entitlement.value
         }
         log.d("BillingEngine: refreshPurchases: Success: isPremium=${entitlement.isPremium}")
@@ -430,7 +441,9 @@ internal class BillingEngine(
             val granted = list.filterIsInstance<Outcome.Granted>().flatMap { it.premiumProductIds }
             if (granted.isNotEmpty()) {
                 val active = _entitlement.value.activeProductIds + granted
-                setEntitlement(Entitlement(true, true, active, clock()))
+                val fresh = subscriptionsOf(purchases, list)
+                val subscriptions = fresh + _entitlement.value.subscriptions.filter { s -> fresh.none { it.productId == s.productId } }
+                setEntitlement(Entitlement(true, true, active, clock(), subscriptions))
             }
             list
         }
