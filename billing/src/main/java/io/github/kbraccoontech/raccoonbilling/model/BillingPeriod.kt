@@ -1,4 +1,4 @@
-package io.github.kbraccoontech.easybilling.model
+package io.github.kbraccoontech.raccoonbilling.model
 
 /**
  * An ISO-8601 billing period from Play Console (`P1W`, `P1M`, `P3M`, `P6M`, `P1Y`, `P3D`, `P1Y6M` ...).

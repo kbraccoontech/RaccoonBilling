@@ -1,4 +1,4 @@
-package io.github.kbraccoontech.easybilling.demo
+package io.github.kbraccoontech.raccoonbilling.demo
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -26,10 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.kbraccoontech.easybilling.EasyBilling
-import io.github.kbraccoontech.easybilling.model.ProductInfo
-import io.github.kbraccoontech.easybilling.model.ProductsState
-import io.github.kbraccoontech.easybilling.model.PurchaseResult
+import io.github.kbraccoontech.raccoonbilling.RaccoonBilling
+import io.github.kbraccoontech.raccoonbilling.model.ProductInfo
+import io.github.kbraccoontech.raccoonbilling.model.ProductsState
+import io.github.kbraccoontech.raccoonbilling.model.PurchaseResult
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -44,9 +44,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Paywall() {
     val scope = rememberCoroutineScope()
-    val products by EasyBilling.products.collectAsStateWithLifecycle()
-    val entitlement by EasyBilling.entitlement.collectAsStateWithLifecycle()
-    val connection by EasyBilling.connection.collectAsStateWithLifecycle()
+    val products by RaccoonBilling.products.collectAsStateWithLifecycle()
+    val entitlement by RaccoonBilling.entitlement.collectAsStateWithLifecycle()
+    val connection by RaccoonBilling.connection.collectAsStateWithLifecycle()
     var message by remember { mutableStateOf("") }
 
     Column(
@@ -67,16 +67,16 @@ private fun Paywall() {
             ProductsState.Loading -> Text("Loading products...")
             is ProductsState.Error -> {
                 Text("Could not load products: ${state.error}")
-                Button(onClick = { scope.launch { EasyBilling.refreshProducts() } }) { Text("Try again") }
+                Button(onClick = { scope.launch { RaccoonBilling.refreshProducts() } }) { Text("Try again") }
             }
             is ProductsState.Ready -> {
                 if (state.unavailableIds.isNotEmpty()) Text("Not found in Play: ${state.unavailableIds}")
                 state.products.forEach { product ->
                     ProductRow(product) { request ->
                         scope.launch {
-                            val result = EasyBilling.purchase(request)
+                            val result = RaccoonBilling.purchase(request)
                             message = when {
-                                EasyBilling.isSilent(result) -> ""
+                                RaccoonBilling.isSilent(result) -> ""
                                 result is PurchaseResult.Pending -> "Complete your payment, premium unlocks when it is paid."
                                 else -> result.toString()
                             }
@@ -86,14 +86,14 @@ private fun Paywall() {
             }
         }
         Button(
-            onClick = { scope.launch { message = "Restore: ${EasyBilling.restore()}" } },
+            onClick = { scope.launch { message = "Restore: ${RaccoonBilling.restore()}" } },
             modifier = Modifier.fillMaxWidth(),
         ) { Text("Restore purchases") }
     }
 }
 
 @Composable
-private fun ProductRow(product: ProductInfo, onBuy: (io.github.kbraccoontech.easybilling.model.PurchaseRequest) -> Unit) {
+private fun ProductRow(product: ProductInfo, onBuy: (io.github.kbraccoontech.raccoonbilling.model.PurchaseRequest) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(product.title)
         val offer = product.preferredOffer() // the plan is found automatically; trial first
@@ -106,7 +106,7 @@ private fun ProductRow(product: ProductInfo, onBuy: (io.github.kbraccoontech.eas
         }
         product.oneTimeOffers.firstOrNull()?.let { one ->
             Button(
-                onClick = { onBuy(io.github.kbraccoontech.easybilling.model.PurchaseRequest.OneTime(product.productId, one.offerId, one.purchaseOptionId)) },
+                onClick = { onBuy(io.github.kbraccoontech.raccoonbilling.model.PurchaseRequest.OneTime(product.productId, one.offerId, one.purchaseOptionId)) },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Buy: ${one.priceFormatted}") }
         }

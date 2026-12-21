@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.kbraccoontech.easybilling"
+    namespace = "io.github.kbraccoontech.raccoonbilling"
     compileSdk = 37
 
     defaultConfig {
@@ -34,8 +34,8 @@ afterEvaluate {
             register<MavenPublication>("release") {
                 from(components["release"])
                 groupId = "io.github.kbraccoontech" // JitPack replaces it with com.github.<user>.<repo>
-                artifactId = "easy-play-billing"
-                version = "0.1.1"
+                artifactId = "RaccoonBilling"
+                version = "0.2.0"
             }
         }
     }

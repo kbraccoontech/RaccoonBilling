@@ -1,4 +1,4 @@
-package io.github.kbraccoontech.easybilling.model
+package io.github.kbraccoontech.raccoonbilling.model
 
 enum class ConnectionState { DISCONNECTED, CONNECTING, CONNECTED }
 

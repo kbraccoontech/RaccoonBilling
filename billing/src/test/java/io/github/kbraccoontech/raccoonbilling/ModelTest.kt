@@ -1,6 +1,6 @@
-package io.github.kbraccoontech.easybilling
+package io.github.kbraccoontech.raccoonbilling
 
-import io.github.kbraccoontech.easybilling.model.BillingPeriod
+import io.github.kbraccoontech.raccoonbilling.model.BillingPeriod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows

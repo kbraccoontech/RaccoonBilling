@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "io.github.kbraccoontech.easybilling.demo"
+    namespace = "io.github.kbraccoontech.raccoonbilling.demo"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.kbraccoontech.easybilling.demo"
+        applicationId = "io.github.kbraccoontech.raccoonbilling.demo"
         minSdk = 23
         targetSdk = 37
         versionCode = 1

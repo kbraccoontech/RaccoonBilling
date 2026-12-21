@@ -1,19 +1,19 @@
-package io.github.kbraccoontech.easybilling.gateway.play
+package io.github.kbraccoontech.raccoonbilling.gateway.play
 
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
-import io.github.kbraccoontech.easybilling.gateway.RawOneTimeOffer
-import io.github.kbraccoontech.easybilling.gateway.RawProduct
-import io.github.kbraccoontech.easybilling.gateway.RawPurchase
-import io.github.kbraccoontech.easybilling.gateway.RawPurchaseState
-import io.github.kbraccoontech.easybilling.gateway.RawSubOffer
-import io.github.kbraccoontech.easybilling.model.BillingPeriod
-import io.github.kbraccoontech.easybilling.model.OneTimeOffer
-import io.github.kbraccoontech.easybilling.model.OneTimeOfferKind
-import io.github.kbraccoontech.easybilling.model.PricingPhase
-import io.github.kbraccoontech.easybilling.model.RecurrenceMode
-import io.github.kbraccoontech.easybilling.model.ReplacementMode
+import io.github.kbraccoontech.raccoonbilling.gateway.RawOneTimeOffer
+import io.github.kbraccoontech.raccoonbilling.gateway.RawProduct
+import io.github.kbraccoontech.raccoonbilling.gateway.RawPurchase
+import io.github.kbraccoontech.raccoonbilling.gateway.RawPurchaseState
+import io.github.kbraccoontech.raccoonbilling.gateway.RawSubOffer
+import io.github.kbraccoontech.raccoonbilling.model.BillingPeriod
+import io.github.kbraccoontech.raccoonbilling.model.OneTimeOffer
+import io.github.kbraccoontech.raccoonbilling.model.OneTimeOfferKind
+import io.github.kbraccoontech.raccoonbilling.model.PricingPhase
+import io.github.kbraccoontech.raccoonbilling.model.RecurrenceMode
+import io.github.kbraccoontech.raccoonbilling.model.ReplacementMode
 import com.android.billingclient.api.BillingClient.ProductType
 
 /** Play types -> plain types. The only file (with PlayBillingGateway) that imports com.android.billingclient. */

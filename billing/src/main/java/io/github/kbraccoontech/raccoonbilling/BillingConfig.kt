@@ -1,9 +1,9 @@
-package io.github.kbraccoontech.easybilling
+package io.github.kbraccoontech.raccoonbilling
 
-import io.github.kbraccoontech.easybilling.spi.BillingLogger
-import io.github.kbraccoontech.easybilling.spi.ConsumableHandler
-import io.github.kbraccoontech.easybilling.spi.EntitlementStore
-import io.github.kbraccoontech.easybilling.spi.PurchaseVerifier
+import io.github.kbraccoontech.raccoonbilling.spi.BillingLogger
+import io.github.kbraccoontech.raccoonbilling.spi.ConsumableHandler
+import io.github.kbraccoontech.raccoonbilling.spi.EntitlementStore
+import io.github.kbraccoontech.raccoonbilling.spi.PurchaseVerifier
 
 enum class ProductKind {
     /** Subscription: premium while active. */
@@ -58,7 +58,7 @@ data class RetryPolicy(val delaysMillis: List<Long> = listOf(1_000L, 2_000L, 4_0
  *   Set a value to drop premium when the last full sync is older than that (stricter, but offline users lose it).
  * @property callbackTimeoutMillis how long the library waits for [verifier] / [consumableHandler]. After that the
  *   call counts as "not answered" (retried at the next refresh) so a hung server never freezes billing.
- *   Never call `EasyBilling` from inside those two callbacks (they run while billing holds its internal lock).
+ *   Never call `RaccoonBilling` from inside those two callbacks (they run while billing holds its internal lock).
  * @property logToLogcat Logcat output for tracing, tag `TAG_BILLING`. On by default; logs never contain purchase tokens,
  *   order IDs or account IDs (only product IDs, result codes and states). Set `false` to silence it.
  * @property onBeforePurchaseSheet runs right before the Play sheet opens: call

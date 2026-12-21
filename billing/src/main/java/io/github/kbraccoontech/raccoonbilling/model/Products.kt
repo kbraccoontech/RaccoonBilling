@@ -1,4 +1,4 @@
-package io.github.kbraccoontech.easybilling.model
+package io.github.kbraccoontech.raccoonbilling.model
 
 /** How a pricing phase repeats (subscriptions). */
 enum class RecurrenceMode { INFINITE_RECURRING, FINITE_RECURRING, NON_RECURRING }
@@ -75,7 +75,7 @@ data class OneTimeOffer(
 /** A product as Play returned it, in plain Kotlin (no Play Billing types). */
 data class ProductInfo(
     val productId: String,
-    val kind: io.github.kbraccoontech.easybilling.ProductKind,
+    val kind: io.github.kbraccoontech.raccoonbilling.ProductKind,
     val title: String,
     val description: String,
     val subscriptionOffers: List<SubscriptionOffer>,

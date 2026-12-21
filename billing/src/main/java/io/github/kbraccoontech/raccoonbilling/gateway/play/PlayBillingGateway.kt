@@ -1,4 +1,4 @@
-package io.github.kbraccoontech.easybilling.gateway.play
+package io.github.kbraccoontech.raccoonbilling.gateway.play
 
 import android.app.Activity
 import android.content.Context
@@ -18,14 +18,14 @@ import com.android.billingclient.api.acknowledgePurchase
 import com.android.billingclient.api.consumePurchase
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
-import io.github.kbraccoontech.easybilling.gateway.BillingGateway
-import io.github.kbraccoontech.easybilling.gateway.Code
-import io.github.kbraccoontech.easybilling.gateway.GatewayResult
-import io.github.kbraccoontech.easybilling.gateway.LaunchPlan
-import io.github.kbraccoontech.easybilling.gateway.ProductQuery
-import io.github.kbraccoontech.easybilling.gateway.PurchaseUpdate
-import io.github.kbraccoontech.easybilling.gateway.RawPurchase
-import io.github.kbraccoontech.easybilling.model.ConnectionState
+import io.github.kbraccoontech.raccoonbilling.gateway.BillingGateway
+import io.github.kbraccoontech.raccoonbilling.gateway.Code
+import io.github.kbraccoontech.raccoonbilling.gateway.GatewayResult
+import io.github.kbraccoontech.raccoonbilling.gateway.LaunchPlan
+import io.github.kbraccoontech.raccoonbilling.gateway.ProductQuery
+import io.github.kbraccoontech.raccoonbilling.gateway.PurchaseUpdate
+import io.github.kbraccoontech.raccoonbilling.gateway.RawPurchase
+import io.github.kbraccoontech.raccoonbilling.model.ConnectionState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

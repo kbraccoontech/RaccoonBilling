@@ -1,4 +1,4 @@
-package io.github.kbraccoontech.easybilling.store
+package io.github.kbraccoontech.raccoonbilling.store
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -8,8 +8,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import io.github.kbraccoontech.easybilling.spi.EntitlementStore
-import io.github.kbraccoontech.easybilling.spi.StoredEntitlement
+import io.github.kbraccoontech.raccoonbilling.spi.EntitlementStore
+import io.github.kbraccoontech.raccoonbilling.spi.StoredEntitlement
 import kotlinx.coroutines.flow.first
 
 // One DataStore per file name per process (a second instance for the same file crashes): keep it top-level.

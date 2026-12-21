@@ -1,26 +1,26 @@
-package io.github.kbraccoontech.easybilling.core
+package io.github.kbraccoontech.raccoonbilling.core
 
 import android.app.Activity
-import io.github.kbraccoontech.easybilling.gateway.ActivitySource
-import io.github.kbraccoontech.easybilling.gateway.BillingGateway
-import io.github.kbraccoontech.easybilling.gateway.Code
-import io.github.kbraccoontech.easybilling.gateway.GatewayResult
-import io.github.kbraccoontech.easybilling.gateway.LaunchPlan
-import io.github.kbraccoontech.easybilling.gateway.ProductQuery
-import io.github.kbraccoontech.easybilling.gateway.PurchaseUpdate
-import io.github.kbraccoontech.easybilling.gateway.RawOneTimeOffer
-import io.github.kbraccoontech.easybilling.gateway.RawProduct
-import io.github.kbraccoontech.easybilling.gateway.RawPurchase
-import io.github.kbraccoontech.easybilling.gateway.RawPurchaseState
-import io.github.kbraccoontech.easybilling.gateway.RawSubOffer
-import io.github.kbraccoontech.easybilling.model.BillingPeriod
-import io.github.kbraccoontech.easybilling.model.ConnectionState
-import io.github.kbraccoontech.easybilling.model.OneTimeOffer
-import io.github.kbraccoontech.easybilling.model.OneTimeOfferKind
-import io.github.kbraccoontech.easybilling.model.PricingPhase
-import io.github.kbraccoontech.easybilling.model.RecurrenceMode
-import io.github.kbraccoontech.easybilling.spi.EntitlementStore
-import io.github.kbraccoontech.easybilling.spi.StoredEntitlement
+import io.github.kbraccoontech.raccoonbilling.gateway.ActivitySource
+import io.github.kbraccoontech.raccoonbilling.gateway.BillingGateway
+import io.github.kbraccoontech.raccoonbilling.gateway.Code
+import io.github.kbraccoontech.raccoonbilling.gateway.GatewayResult
+import io.github.kbraccoontech.raccoonbilling.gateway.LaunchPlan
+import io.github.kbraccoontech.raccoonbilling.gateway.ProductQuery
+import io.github.kbraccoontech.raccoonbilling.gateway.PurchaseUpdate
+import io.github.kbraccoontech.raccoonbilling.gateway.RawOneTimeOffer
+import io.github.kbraccoontech.raccoonbilling.gateway.RawProduct
+import io.github.kbraccoontech.raccoonbilling.gateway.RawPurchase
+import io.github.kbraccoontech.raccoonbilling.gateway.RawPurchaseState
+import io.github.kbraccoontech.raccoonbilling.gateway.RawSubOffer
+import io.github.kbraccoontech.raccoonbilling.model.BillingPeriod
+import io.github.kbraccoontech.raccoonbilling.model.ConnectionState
+import io.github.kbraccoontech.raccoonbilling.model.OneTimeOffer
+import io.github.kbraccoontech.raccoonbilling.model.OneTimeOfferKind
+import io.github.kbraccoontech.raccoonbilling.model.PricingPhase
+import io.github.kbraccoontech.raccoonbilling.model.RecurrenceMode
+import io.github.kbraccoontech.raccoonbilling.spi.EntitlementStore
+import io.github.kbraccoontech.raccoonbilling.spi.StoredEntitlement
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** A scripted Google Play: queues of answers, plus a record of every call. */

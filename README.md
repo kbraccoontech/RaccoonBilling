@@ -1,14 +1,14 @@
-# Easy Play Billing
+# Raccoon Billing
 
-[![JitPack](https://jitpack.io/v/kbraccoontech/easy-play-billing.svg)](https://jitpack.io/#kbraccoontech/easy-play-billing)
+[![JitPack](https://jitpack.io/v/kbraccoontech/RaccoonBilling.svg)](https://jitpack.io/#kbraccoontech/RaccoonBilling)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
 Google Play subscriptions and in-app purchases for Android, with a small Kotlin API.
 
 - **Product IDs only.** Base plans, offers, prices and free trials are read from Google Play.
-- **One flag for premium.** `EasyBilling.isPremium` is a `StateFlow<Boolean>`, available offline.
+- **One flag for premium.** `RaccoonBilling.isPremium` is a `StateFlow<Boolean>`, available offline.
 
-Version 0.1.1. Verify purchase, trial, cancel, restore and refund with your own Play Console products before release.
+Version 0.2.0. Verify purchase, trial, cancel, restore and refund with your own Play Console products before release.
 
 ## Installation
 
@@ -24,7 +24,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.kbraccoontech:easy-play-billing:v0.1.1")
+    implementation("com.github.kbraccoontech:RaccoonBilling:v0.2.0")
 }
 ```
 
@@ -38,7 +38,7 @@ Initialize once in your `Application` class and register it in the manifest (`an
 class MyApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        EasyBilling.init(
+        RaccoonBilling.init(
             this,
             BillingConfig(
                 products = listOf(
@@ -56,8 +56,8 @@ class MyApp : Application() {
 ### Premium status
 
 ```kotlin
-val isPremium by EasyBilling.isPremium.collectAsStateWithLifecycle()   // Compose
-EasyBilling.isPremium.collect { isPremium -> /* ... */ }               // any coroutine
+val isPremium by RaccoonBilling.isPremium.collectAsStateWithLifecycle()   // Compose
+RaccoonBilling.isPremium.collect { isPremium -> /* ... */ }               // any coroutine
 ```
 
 ### Paywall and purchase
@@ -65,17 +65,17 @@ EasyBilling.isPremium.collect { isPremium -> /* ... */ }               // any co
 Prices, periods and trial length come from Google Play. Do not hardcode them.
 
 ```kotlin
-val state by EasyBilling.products.collectAsStateWithLifecycle()
+val state by RaccoonBilling.products.collectAsStateWithLifecycle()
 
 (state as? ProductsState.Ready)?.products?.forEach { product ->
     val offer = product.preferredOffer() ?: return@forEach   // free trial first, then base plan
-    Button(onClick = { scope.launch { handle(EasyBilling.purchase(offer.toRequest())) } }) {
+    Button(onClick = { scope.launch { handle(RaccoonBilling.purchase(offer.toRequest())) } }) {
         Text(offer.recurringPhase.priceFormatted)            // offer.hasFreeTrial, offer.freeTrialDays
     }
 }
 ```
 
-`products` is `Loading`, `Ready` or `Error`. For `Error`, offer a retry with `EasyBilling.refreshProducts()`.
+`products` is `Loading`, `Ready` or `Error`. For `Error`, offer a retry with `RaccoonBilling.refreshProducts()`.
 
 ### XML (Fragment or Activity)
 
@@ -83,14 +83,14 @@ val state by EasyBilling.products.collectAsStateWithLifecycle()
 viewLifecycleOwner.lifecycleScope.launch {
     viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
         launch {
-            EasyBilling.isPremium.collect { isPremium -> binding.adsContainer.isVisible = !isPremium }
+            RaccoonBilling.isPremium.collect { isPremium -> binding.adsContainer.isVisible = !isPremium }
         }
         launch {
-            EasyBilling.products.collect { state ->
+            RaccoonBilling.products.collect { state ->
                 val offer = (state as? ProductsState.Ready)?.products?.firstOrNull()?.preferredOffer() ?: return@collect
                 binding.buyButton.text = offer.recurringPhase.priceFormatted
                 binding.buyButton.setOnClickListener {
-                    viewLifecycleOwner.lifecycleScope.launch { handle(EasyBilling.purchase(offer.toRequest())) }
+                    viewLifecycleOwner.lifecycleScope.launch { handle(RaccoonBilling.purchase(offer.toRequest())) }
                 }
             }
         }
@@ -102,7 +102,7 @@ viewLifecycleOwner.lifecycleScope.launch {
 
 ```kotlin
 fun handle(result: PurchaseResult) = when {
-    EasyBilling.isSilent(result) -> Unit                       // user cancelled
+    RaccoonBilling.isSilent(result) -> Unit                       // user cancelled
     result is PurchaseResult.Pending -> { /* payment not finished yet */ }
     result.unlocksPremium -> { /* success: close the paywall */ }
     else -> { /* show your own error */ }
@@ -122,7 +122,7 @@ After a purchase, update the UI from `isPremium`, not only from the result: the 
 ### Subscription state
 
 ```kotlin
-EasyBilling.entitlement.value.subscriptions.forEach { sub ->
+RaccoonBilling.entitlement.value.subscriptions.forEach { sub ->
     sub.productId
     sub.isAutoRenewing      // false = cancelled, still active until it expires
     sub.purchaseTimeMillis
@@ -134,8 +134,8 @@ The list is filled from Google Play's last answer. Purchase tokens and order IDs
 ### Restore and manage
 
 ```kotlin
-EasyBilling.restore()                                    // "Restore purchases" button
-startActivity(EasyBilling.manageSubscriptionIntent())   // Google Play subscription settings
+RaccoonBilling.restore()                                    // "Restore purchases" button
+startActivity(RaccoonBilling.manageSubscriptionIntent())   // Google Play subscription settings
 ```
 
 ## Advanced

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "easy-play-billing"
+rootProject.name = "RaccoonBilling"
 include(":billing")
 include(":app")

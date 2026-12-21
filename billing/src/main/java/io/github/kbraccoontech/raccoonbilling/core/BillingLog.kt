@@ -1,8 +1,8 @@
-package io.github.kbraccoontech.easybilling.core
+package io.github.kbraccoontech.raccoonbilling.core
 
 import android.util.Log
-import io.github.kbraccoontech.easybilling.spi.BillingLogger
-import io.github.kbraccoontech.easybilling.spi.LogLevel
+import io.github.kbraccoontech.raccoonbilling.spi.BillingLogger
+import io.github.kbraccoontech.raccoonbilling.spi.LogLevel
 
 /**
  * `ClassName: functionName: State: details`. Callers must never pass a purchase token / order id.

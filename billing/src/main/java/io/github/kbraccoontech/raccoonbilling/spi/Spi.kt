@@ -1,4 +1,4 @@
-package io.github.kbraccoontech.easybilling.spi
+package io.github.kbraccoontech.raccoonbilling.spi
 
 /** What the library keeps on disk so premium is known on an offline start. */
 data class StoredEntitlement(

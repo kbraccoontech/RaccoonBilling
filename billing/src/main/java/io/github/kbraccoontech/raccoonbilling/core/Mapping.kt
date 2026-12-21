@@ -1,10 +1,10 @@
-package io.github.kbraccoontech.easybilling.core
+package io.github.kbraccoontech.raccoonbilling.core
 
-import io.github.kbraccoontech.easybilling.BillingProduct
-import io.github.kbraccoontech.easybilling.gateway.Code
-import io.github.kbraccoontech.easybilling.gateway.RawProduct
-import io.github.kbraccoontech.easybilling.model.BillingError
-import io.github.kbraccoontech.easybilling.model.ProductInfo
+import io.github.kbraccoontech.raccoonbilling.BillingProduct
+import io.github.kbraccoontech.raccoonbilling.gateway.Code
+import io.github.kbraccoontech.raccoonbilling.gateway.RawProduct
+import io.github.kbraccoontech.raccoonbilling.model.BillingError
+import io.github.kbraccoontech.raccoonbilling.model.ProductInfo
 import java.security.MessageDigest
 
 /** Response code -> app-facing error. One table, mirrors. */
@@ -23,7 +23,7 @@ internal fun RawProduct.toPublic(config: BillingProduct): ProductInfo = ProductI
     title = title,
     description = description,
     subscriptionOffers = subscriptionOffers.map {
-        io.github.kbraccoontech.easybilling.model.SubscriptionOffer(id, it.planId, it.offerId, it.phases, it.tags)
+        io.github.kbraccoontech.raccoonbilling.model.SubscriptionOffer(id, it.planId, it.offerId, it.phases, it.tags)
     },
     oneTimeOffers = oneTimeOffers.map { it.offer },
 )

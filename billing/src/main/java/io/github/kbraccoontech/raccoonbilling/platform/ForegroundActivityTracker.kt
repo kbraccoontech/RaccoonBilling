@@ -1,9 +1,9 @@
-package io.github.kbraccoontech.easybilling.platform
+package io.github.kbraccoontech.raccoonbilling.platform
 
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
-import io.github.kbraccoontech.easybilling.gateway.ActivitySource
+import io.github.kbraccoontech.raccoonbilling.gateway.ActivitySource
 import java.lang.ref.WeakReference
 
 /**

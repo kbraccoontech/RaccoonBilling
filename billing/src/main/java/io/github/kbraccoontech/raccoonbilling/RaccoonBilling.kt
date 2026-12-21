@@ -1,4 +1,4 @@
-package io.github.kbraccoontech.easybilling
+package io.github.kbraccoontech.raccoonbilling
 
 import android.app.Activity
 import android.app.Application
@@ -10,19 +10,19 @@ import android.os.Looper
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
-import io.github.kbraccoontech.easybilling.core.BillingEngine
-import io.github.kbraccoontech.easybilling.core.BillingLog
-import io.github.kbraccoontech.easybilling.gateway.play.PlayBillingGateway
-import io.github.kbraccoontech.easybilling.model.BillingError
-import io.github.kbraccoontech.easybilling.model.BillingEvent
-import io.github.kbraccoontech.easybilling.model.ConnectionState
-import io.github.kbraccoontech.easybilling.model.Entitlement
-import io.github.kbraccoontech.easybilling.model.ProductsState
-import io.github.kbraccoontech.easybilling.model.PurchaseRequest
-import io.github.kbraccoontech.easybilling.model.PurchaseResult
-import io.github.kbraccoontech.easybilling.model.RestoreResult
-import io.github.kbraccoontech.easybilling.platform.ForegroundActivityTracker
-import io.github.kbraccoontech.easybilling.store.DataStoreEntitlementStore
+import io.github.kbraccoontech.raccoonbilling.core.BillingEngine
+import io.github.kbraccoontech.raccoonbilling.core.BillingLog
+import io.github.kbraccoontech.raccoonbilling.gateway.play.PlayBillingGateway
+import io.github.kbraccoontech.raccoonbilling.model.BillingError
+import io.github.kbraccoontech.raccoonbilling.model.BillingEvent
+import io.github.kbraccoontech.raccoonbilling.model.ConnectionState
+import io.github.kbraccoontech.raccoonbilling.model.Entitlement
+import io.github.kbraccoontech.raccoonbilling.model.ProductsState
+import io.github.kbraccoontech.raccoonbilling.model.PurchaseRequest
+import io.github.kbraccoontech.raccoonbilling.model.PurchaseResult
+import io.github.kbraccoontech.raccoonbilling.model.RestoreResult
+import io.github.kbraccoontech.raccoonbilling.platform.ForegroundActivityTracker
+import io.github.kbraccoontech.raccoonbilling.store.DataStoreEntitlementStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -38,22 +38,22 @@ import kotlinx.coroutines.flow.first
 import java.io.File
 
 /**
- * Easy Play Billing: Google Play subscriptions and one-time products behind one app-lifetime layer.
+ * Raccoon Billing: Google Play subscriptions and one-time products behind one app-lifetime layer.
  *
  * ```
  * // Application.onCreate
- * EasyBilling.init(this, BillingConfig(products = listOf(
+ * RaccoonBilling.init(this, BillingConfig(products = listOf(
  *     BillingProduct("basic_product_weekly", ProductKind.SUBSCRIPTION),
  *     BillingProduct("com.example.app", ProductKind.ONE_TIME),
  * )))
  *
  * // ads / UI
- * EasyBilling.isPremium.collect { premium -> ... }
+ * RaccoonBilling.isPremium.collect { premium -> ... }
  *
  * // paywall
- * EasyBilling.products            // StateFlow<ProductsState>: prices come from Play, never hardcoded
- * EasyBilling.purchase(PurchaseRequest.Subscription(productId, planId, offerId))
- * EasyBilling.restore()
+ * RaccoonBilling.products            // StateFlow<ProductsState>: prices come from Play, never hardcoded
+ * RaccoonBilling.purchase(PurchaseRequest.Subscription(productId, planId, offerId))
+ * RaccoonBilling.restore()
  * ```
  * No Play Billing type appears in this API, so screens and ViewModels can use it directly.
  *
@@ -63,7 +63,7 @@ import java.io.File
  * killed while the Play sheet was open. Collect [isPremium] / [entitlement] with a lifecycle-aware collector
  * and update the UI from there.
  */
-object EasyBilling {
+object RaccoonBilling {
 
     @Volatile private var engine: BillingEngine? = null
     @Volatile private var app: Application? = null
@@ -89,7 +89,7 @@ object EasyBilling {
         log = logger
         val scope = CoroutineScope(
             SupervisorJob() + Dispatchers.Default +
-                CoroutineExceptionHandler { _, t -> logger.e("EasyBilling: uncaught: ${t.javaClass.simpleName}") },
+                CoroutineExceptionHandler { _, t -> logger.e("RaccoonBilling: uncaught: ${t.javaClass.simpleName}") },
         )
         val created = BillingEngine(
             config = config,
@@ -144,7 +144,7 @@ object EasyBilling {
         val current = engine
         if (current == null && !warned) {
             warned = true
-            log.e("EasyBilling: e: NotReady: used before init() or in a non-main process")
+            log.e("RaccoonBilling: e: NotReady: used before init() or in a non-main process")
         }
         return current
     }
@@ -156,7 +156,7 @@ object EasyBilling {
         } catch (c: CancellationException) {
             throw c
         } catch (t: Throwable) {
-            log.e("EasyBilling: guard: Failed: ${t.javaClass.simpleName}")
+            log.e("RaccoonBilling: guard: Failed: ${t.javaClass.simpleName}")
             onError
         }
     }

@@ -1,10 +1,10 @@
-package io.github.kbraccoontech.easybilling.gateway
+package io.github.kbraccoontech.raccoonbilling.gateway
 
 import android.app.Activity
-import io.github.kbraccoontech.easybilling.model.ConnectionState
-import io.github.kbraccoontech.easybilling.model.OneTimeOffer
-import io.github.kbraccoontech.easybilling.model.PricingPhase
-import io.github.kbraccoontech.easybilling.model.ReplacementMode
+import io.github.kbraccoontech.raccoonbilling.model.ConnectionState
+import io.github.kbraccoontech.raccoonbilling.model.OneTimeOffer
+import io.github.kbraccoontech.raccoonbilling.model.PricingPhase
+import io.github.kbraccoontech.raccoonbilling.model.ReplacementMode
 import kotlinx.coroutines.flow.StateFlow
 
 /** Play response codes the engine cares about, as plain values (no Play Billing types outside gateway.play). */
