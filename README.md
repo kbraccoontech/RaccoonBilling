@@ -1,12 +1,17 @@
-# Raccoon Billing
+# Raccoon Billing: Google Play Billing Library for Android (Kotlin)
 
 [![JitPack](https://jitpack.io/v/kbraccoontech/RaccoonBilling.svg)](https://jitpack.io/#kbraccoontech/RaccoonBilling)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+![Min SDK](https://img.shields.io/badge/minSdk-23-green.svg)
 
-Google Play subscriptions and in-app purchases for Android, with a small Kotlin API.
+**Raccoon Billing** is a small Kotlin library for **Google Play Billing** on Android. It handles **in-app subscriptions** and **in-app purchases** (one-time products, consumables and non-consumables) with a simple API. It works with **Jetpack Compose** and **XML views**.
 
 - **Product IDs only.** Base plans, offers, prices and free trials are read from Google Play.
 - **One flag for premium.** `RaccoonBilling.isPremium` is a `StateFlow<Boolean>`, available offline.
+- **No Play Billing types in your code.** You never import `com.android.billingclient`.
+- **Handles the hard parts.** Retries, pending purchases, restore purchases, refunds, acknowledge and consume.
+
+**Keywords:** Android in-app billing, Google Play Billing Library 7 wrapper, Android subscription library, in-app purchase Kotlin, premium status, restore purchases, free trial, paywall.
 
 Version 0.2.0. Verify purchase, trial, cancel, restore and refund with your own Play Console products before release.
 
