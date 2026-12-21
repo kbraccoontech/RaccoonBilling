@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kbraccoontech.github.io/RaccoonBilling/sitemap.xml

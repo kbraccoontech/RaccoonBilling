@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raccoon Billing: Google Play Billing Library for Android (Kotlin)</title>
+<meta name="description" content="Raccoon Billing is a small Kotlin library for Google Play Billing on Android. In-app subscriptions and in-app purchases with product IDs only. Works with Jetpack Compose and XML.">
+<meta name="keywords" content="Google Play Billing, Android in-app billing, in-app purchase Kotlin, Android subscription library, premium status, restore purchases, Jetpack Compose billing">
+<link rel="canonical" href="https://kbraccoontech.github.io/RaccoonBilling/">
+<meta property="og:title" content="Raccoon Billing: Google Play Billing Library for Android">
+<meta property="og:description" content="Subscriptions and in-app purchases for Android with a small Kotlin API.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kbraccoontech.github.io/RaccoonBilling/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Raccoon Billing","description":"Google Play Billing library for Android (Kotlin): in-app subscriptions and in-app purchases.","codeRepository":"https://github.com/kbraccoontech/RaccoonBilling","programmingLanguage":"Kotlin","runtimePlatform":"Android","license":"https://www.apache.org/licenses/LICENSE-2.0"}
+</script>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;line-height:1.6;color:#1f2328}
+pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}
+a{color:#0969da}
+</style>
+</head>
+<body>
+<h1>Raccoon Billing: Google Play Billing Library for Android</h1>
+<p>A small Kotlin library for <strong>Google Play Billing</strong>. It handles <strong>in-app subscriptions</strong> and <strong>in-app purchases</strong> (one-time products, consumables and non-consumables). It works with Jetpack Compose and XML views.</p>
+<ul>
+<li><strong>Product IDs only.</strong> Base plans, offers, prices and free trials are read from Google Play.</li>
+<li><strong>One flag for premium.</strong> <code>RaccoonBilling.isPremium</code> is a <code>StateFlow&lt;Boolean&gt;</code>, available offline.</li>
+<li><strong>No Play Billing types in your code.</strong></li>
+<li><strong>Handles the hard parts.</strong> Retries, pending purchases, restore, refunds, acknowledge and consume.</li>
+</ul>
+<h2>Install</h2>
+<pre>// settings.gradle.kts
+repositories { maven("https://jitpack.io") }
+
+// app/build.gradle.kts
+implementation("com.github.kbraccoontech:RaccoonBilling:v0.2.0")</pre>
+<p>Requires min SDK 23.</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/kbraccoontech/RaccoonBilling">Source code and documentation on GitHub</a></li>
+<li><a href="https://jitpack.io/#kbraccoontech/RaccoonBilling">JitPack</a></li>
+<li><a href="https://github.com/kbraccoontech/RaccoonBilling/releases">Releases</a></li>
+</ul>
+</body>
+</html>
