@@ -11,7 +11,7 @@
 - **No Play Billing types in your code.** You never import `com.android.billingclient`.
 - **Handles the hard parts.** Retries, pending purchases, restore purchases, refunds, acknowledge and consume.
 
-**Keywords:** Android in-app billing, Google Play Billing Library 7 wrapper, Android subscription library, in-app purchase Kotlin, premium status, restore purchases, free trial, paywall.
+**Keywords:** Android in-app billing, Google Play Billing Library 9 wrapper, Android subscription library, in-app purchase Kotlin, premium status, restore purchases, free trial, paywall.
 
 Version 0.2.0. Verify purchase, trial, cancel, restore and refund with your own Play Console products before release.
 
